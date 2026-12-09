@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>विचार सारथी AI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="loginScreen" class="login-overlay">
+  <div class="login-card">
+    <div class="logo-dot">✦</div>
+    <h2>विचार सारथी AI</h2>
+    <p class="login-info">अपने Gmail से लॉगिन करें और पाएं <b>Free सब्सक्रिप्शन</b> व असीमित सामान्य बातचीत।</p>
+
+    <div id="stepEmail">
+      <input type="email" id="loginEmail" placeholder="अपना Gmail लिखें (जैसे: name@gmail.com)">
+      <label class="check-row">
+        <input type="checkbox" id="updatesCheck" checked>
+        <span>नए अपडेट्स और जानकारी मेरे Gmail पर भेजें</span>
+      </label>
+      <button class="primary-btn" onclick="sendOtpCode()">वेरिफिकेशन कोड भेजें</button>
+    </div>
+
+    <div id="stepOtp" class="hidden">
+      <div id="demoOtpBanner" class="otp-banner"></div>
+      <input type="number" id="otpInput" placeholder="6-अंकों का कोड डालें">
+      <button class="primary-btn" onclick="verifyOtpCode()">कोड सत्यापित करें और शुरू करें</button>
+      <button class="link-btn" onclick="resetLoginStep()">← ईमेल बदलें</button>
+    </div>
+  </div>
+</div>
+<div id="mainApp" class="app-shell hidden">
+  <div id="sidebarOverlay" class="sidebar-overlay hidden" onclick="closeSidebar()"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-top">
+      <span class="sidebar-brand">विचार सारथी AI</span>
+      <button class="circle-icon" onclick="searchHistoryPrompt()" title="खोजें">🔍</button>
+    </div>
+    <div class="sidebar-menu">
+      <div class="menu-item" onclick="closeSidebar(); triggerImageGen()">🖼️ Images (फोटो बनाएं)</div>
+      <div class="menu-item" onclick="closeSidebar(); showLibrary()">📚 Library (सहेजी गई बातें)</div>
+      <div class="menu-item" onclick="closeSidebar(); switchMode('compare')">⚖️ तुलना मोड</div>
+      
+      <div class="menu-item" id="openSettingsBtn">⚙️ Settings</div>
+      
+    </div>
+    <div class="history-divider">पुरानी बातचीत</div>
+    <div id="historyList" class="sidebar-history"></div>
+    <div class="sidebar-bottom">
+      <button class="new-chat-pill" onclick="newChat()">✏️ New Chat</button>
+
+  </aside>
+
+  <header class="top-bar">
+    <button class="menu-lines-btn" onclick="openSidebar()" aria-label="मेनू">
+      <span class="line-long"></span>
+      <span class="line-short"></span>
+    </button>
+    <span class="top-title">विचार सारथी AI</span>
+    <button class="circle-icon" onclick="newChat()" title="नई चैट">💬</button>
+  </header>
+
+  <main class="chat-area" id="chatBox">
+    <div id="emptyState" class="empty-state">
+      <div class="empty-suggestions">
+        <button class="suggest-row" onclick="triggerImageGen()">🖼️ <span>Create an image (फोटो बनाएं)</span></button>
+        <button class="suggest-row" onclick="setPrompt('इस विषय पर विस्तार से लिखो: ')">✏️ <span>Write or edit (लिखें या समझें)</span></button>
+        <button class="suggest-row" onclick="setPrompt('इन दो चीज़ों की पूरी तुलना करो: ')">⚖️ <span>Compare (दो चीज़ों की तुलना)</span></button>
+      </div>
+    </div>
+  </main>
+
+  <div id="imagePreviewBar" class="preview-bar hidden">
+    <span id="previewName">📎 फ़ाइल चुनी गई है</span>
+    <button onclick="clearImage()" class="text-close">✖</button>
+  </div>
+
+  <div id="plusMenu" class="plus-popup hidden">
+    <button onclick="pickFile('image/*')">📷 फोटो अपलोड करें</button>
+    <button onclick="pickFile('*/*')">📄 फ़ाइल अपलोड करें</button>
+    <button onclick="closePlusMenu(); triggerImageGen()">🎨 नई फोटो बनाएं</button>
+  </div>
+
+  <footer class="bottom-dock">
+    <div class="composer-card">
+      <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(event)">
+      <input type="text" id="userInput" placeholder="विचार सारथी AI से पूछें..." onkeypress="if(event.key === 'Enter') sendMessage()">
+      <div class="composer-actions">
+        <button class="plus-circle" onclick="togglePlusMenu()" title="अपलोड करें">+</button>
+        <div class="right-tools">
+          <button class="mic-icon" id="micBtn" onclick="startVoiceInput()" title="बोलकर लिखें">🎤</button>
+          <button class="send-circle" id="sendBtn" onclick="sendMessage()" title="भेजें">▲</button>
+        </div
+    </div>
+</footer>
+</div>
+
+<!-- ChatGPT Style Settings Popup -->
+<div id="settingsModal" class="cgpt-settings-overlay">
+    <div class="cgpt-settings-page">
+        <div class="cgpt-top-bar">
+            <button class="cgpt-back-btn" id="closeSettingsBtn">←</button>
+        </div>
+
+        <div class="cgpt-profile-section">
+            <div class="cgpt-avatar">
+                <span id="avatarInitials">RP</span>
+                <div class="cgpt-edit-badge" id="editNameBtn">✎</div>
+            </div>
+            <h2 id="displayUserName">Rakhi Patel</h2>
+        </div>
+
+        <div class="cgpt-group-label">My विचार सारथी AI</div>
+        <div class="cgpt-card">
+            <div class="cgpt-row" onclick="editUserName()">
+                <span class="cgpt-icon">👤</span>
+                <span class="cgpt-title">Personalization (नाम बदलें)</span>
+                <span class="cgpt-value" id="namePreview">Rakhi Patel</span>
+            </div>
+            <div class="cgpt-row">
+                <span class="cgpt-icon">🌐</span>
+                <span class="cgpt-title">Language (भाषा)</span>
+                <select id="langSelect" class="cgpt-inline-select">
+                    <option value="Hinglish">Hinglish</option>
+                    <option value="Hindi">हिंदी</option>
+                    <option value="English">English</option>
+                </select>
+            </div>
+            <div class="cgpt-row">
+                <span class="cgpt-icon">✨</span>
+                <span class="cgpt-title">Response Style</span>
+                <select id="styleSelect" class="cgpt-inline-select">
+                    <option value="balanced">Normal</option>
+                    <option value="short">Short</option>
+                    <option value="detailed">Detailed</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="cgpt-group-label">Account</div>
+        <div class="cgpt-card">
+            <div class="cgpt-row" id="upgradeBtn">
+                <span class="cgpt-icon cgpt-blue-text">✦</span>
+                <span class="cgpt-title cgpt-blue-text">Upgrade plan</span>
+                <span class="cgpt-value">Free</span>
+            </div>
+            <div class="cgpt-row">
+                <span class="cgpt-icon">✉️</span>
+                <span class="cgpt-title">Email</span>
+                <span class="cgpt-value" id="displayUserEmail">rakhip86608@gmail.com</span>
+            </div>
+        </div>
+
+        <div class="cgpt-group-label">General</div>
+        <div class="cgpt-card">
+            <div class="cgpt-row">
+                <span class="cgpt-icon">☀️</span>
+                <span class="cgpt-title">Appearance</span>
+                <select id="themeSelect" class="cgpt-inline-select">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </div>
+            <div class="cgpt-row">
+                <span class="cgpt-icon">🎙️</span>
+                <span class="cgpt-title">Voice Reply</span>
+                <input type="checkbox" id="voiceToggle" class="cgpt-switch" checked>
+            </div>
+            <div class="cgpt-row" id="clearChatBtn">
+                <span class="cgpt-icon">🗄️</span>
+                <span class="cgpt-title">Data controls (चैट साफ़ करें)</span>
+                <span class="cgpt-arrow">›</span>
+            </div>
+            <div class="cgpt-row" onclick="alert('विचार सारथी AI - Version 1.0')">
+                <span class="cgpt-icon">ⓘ</span>
+                <span class="cgpt-title">About</span>
+                <span class="cgpt-arrow">›</span>
+            </div>
+        </div>
+
+        <div class="cgpt-card cgpt-logout-card" id="logoutBtn">
+            <div class="cgpt-row">
+                <span class="cgpt-icon cgpt-red-text">↪</span>
+                <span class="cgpt-title cgpt-red-text">Log out</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr' + '.net/npm/@emailjs/browser@4/dist/email.min.js';
+  document.head.appendChild(s);
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>
