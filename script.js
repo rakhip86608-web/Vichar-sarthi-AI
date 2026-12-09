@@ -1,4 +1,4 @@
-const API_KEY = "AQ.Ab8RN6L_3aUkqfvcoOv6Xe6K_4rzQaKkb4X3OUN4OodAv8MObQ";
+const API_KEY = "AQ.Ab8RN6JenCSOuDvjL0oSpTk7u7fqsg6Z2t2V8RWF_oWf17UGVA";
 const MODEL_NAME = "gemini-3.5-flash-lite";
 
 const chatBox = document.getElementById("chatBox");
